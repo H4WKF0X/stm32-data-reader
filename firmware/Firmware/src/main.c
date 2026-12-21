@@ -111,11 +111,13 @@ int main(void)
     printf("[lotb] firmware %s\r\n", LOTB_FIRMWARE_VERSION);
 
     uint32_t last_heartbeat = HAL_GetTick();
+    uint32_t main_loop_count = 0;
     uint32_t heartbeat_count = 0;
 
     /* Infinite loop */
     while (1)
     {
+        main_loop_count++;
         const uint32_t current_time = HAL_GetTick();
         // CCR writes are shadowed (OCxPE=1), so the duty cycle the servo sees still
         // updates only at the start of each 20 ms PWM period regardless of call rate.
@@ -144,8 +146,8 @@ int main(void)
 
             // The reader stamps this line with the Pi time. Comparing both values with that time
             // shows how exact the two STM32 clocks are.
-            printf("[lotb] clock tick_ms=%lu us=%lu\r\n", (unsigned long)HAL_GetTick(),
-                   (unsigned long)microSeconds);
+            printf("[lotb] clock tick_ms=%lu us=%lu loops=%lu\r\n", (unsigned long)HAL_GetTick(),
+                   (unsigned long)microSeconds, (unsigned long)main_loop_count);
         }
 
         if (updateFlags & PI_BUFFER_UPDATE_MOTOR_PID_SPEED)
