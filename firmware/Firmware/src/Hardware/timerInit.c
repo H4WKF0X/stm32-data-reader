@@ -133,7 +133,9 @@ void MX_TIM6_Init(void)
     htim6.Instance = TIM6;
     htim6.Init.Prescaler = (9) - 1; //90MHz/9 = frequency = 10MHz
     htim6.Init.CounterMode = TIM_COUNTERMODE_UP;
-    htim6.Init.Period = 10 - 1; //timer frequency of 1MHz
+    // 10 MHz / 500 = 20 kHz. TIM6 only schedules the BEMF cycle (500 us and 1250 us steps) and the analog update.
+    // At 1 MHz its interrupt took most of the processor time while the motors ran (lotb measurement, 2026-12-21).
+    htim6.Init.Period = 500 - 1;
     htim6.Init.AutoReloadPreload = TIM_AUTORELOAD_PRELOAD_DISABLE;
     if (HAL_TIM_Base_Init(&htim6) != HAL_OK)
     {
