@@ -11,13 +11,20 @@
 #include "Hardware/timerInit.h"
 #include <stdio.h>
 
-volatile uint32_t microSeconds = 0;
-
-
 void systemTimerStart(void)
 {
-    //starts the timer 6 = systemtimer
-    microSeconds = 0;
+    // TIM5 is on APB1. With an APB1 prescaler above 1, its timer clock is two times PCLK1.
+    const uint32_t apb1_multiplier = ((RCC->CFGR & RCC_CFGR_PPRE1) == RCC_CFGR_PPRE1_DIV1) ? 1u : 2u;
+    const uint32_t timer_clock_hz = apb1_multiplier * HAL_RCC_GetPCLK1Freq();
+    __HAL_RCC_TIM5_CLK_ENABLE();
+    TIM5->CR1 = 0;
+    TIM5->PSC = timer_clock_hz / 1000000u - 1u;
+    TIM5->ARR = 0xFFFFFFFFu;
+    TIM5->EGR = TIM_EGR_UG;
+    TIM5->CNT = 0;
+    TIM5->CR1 = TIM_CR1_CEN;
+
+    // TIM6 still runs the BEMF scheduling and the analog update at 1 MHz. It no longer keeps the time.
     HAL_TIM_Base_Start_IT(&htim6);
 }
 
@@ -26,7 +33,6 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef* htim)
     //timer for time measurement - is called every
     if (htim->Instance == TIM6)
     {
-        microSeconds++;
 
         if (!(rxBuffer.systemShutdown & SHUTDOWN_MOTOR) && !(rxBuffer.featureFlags & FEATURE_BEMF_DISABLE))
         {

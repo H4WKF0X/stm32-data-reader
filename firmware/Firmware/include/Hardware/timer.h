@@ -6,7 +6,11 @@
 #define TIMER_H
 
 #include "../main.h"
-extern volatile uint32_t microSeconds;
+
+// Time in microseconds since systemTimerStart(). It reads TIM5, a 32-bit timer that counts at 1 MHz in hardware.
+// Upstream counted this time in the 1 MHz TIM6 interrupt. That interrupt has a low priority and lost about 12 %
+// of the ticks while the motors ran (lotb measurement, 2026-12-21).
+#define microSeconds (TIM5->CNT)
 
 void delayus(uint32_t delay);
 
