@@ -29,6 +29,7 @@
 #include "Actors/servo.h"
 #include "Actors/motor.h"
 #include "Hardware/timer.h"
+#include "lotb_version.h"
 
 #include "Sensors/adcInit.h"
 #include "Hardware/dma.h"
@@ -107,6 +108,8 @@ int main(void)
     initMotors();
     setupImu();
 
+    printf("[lotb] firmware %s\r\n", LOTB_FIRMWARE_VERSION);
+
     uint32_t last_heartbeat = HAL_GetTick();
     uint32_t heartbeat_count = 0;
 
@@ -138,6 +141,11 @@ int main(void)
                 (long)motor_data.bemf[0], (long)motor_data.bemf[1],
                 (long)motor_data.bemf[2], (long)motor_data.bemf[3]);
             last_heartbeat = current_time;
+
+            // The reader stamps this line with the Pi time. Comparing both values with that time
+            // shows how exact the two STM32 clocks are.
+            printf("[lotb] clock tick_ms=%lu us=%lu\r\n", (unsigned long)HAL_GetTick(),
+                   (unsigned long)microSeconds);
         }
 
         if (updateFlags & PI_BUFFER_UPDATE_MOTOR_PID_SPEED)
